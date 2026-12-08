@@ -304,10 +304,31 @@ class MyAxes:
             xlim1 = np.degrees(xlim1)
 
         self.data.current_axis_options.add(f"xmin={xlim0:{ff}}, xmax={xlim1:{ff}}")
-        if not self.is_polar:
-            # If the plot is polar, allow PGFPlots to manage ymax, since polar plots
-            # require additional margin in the radius to display tick marks that do not
-            # collide with the theta axis.
+        if self.is_polar:
+            """If the plot is polar, allow PGFPlots to manage ymax.
+            
+            We do this since polar plots require additional margin in the radius
+            to display tick marks that do not collide with the theta axis.
+            Below, we handle various ways of overriding default behavior for polar axis limits.
+                * `set_theta_zero_location` sets the origin of the theta axis (similarly
+                   to `set_rorigin`, it recenters the value that theta=0 would usually be.
+                   Effectively "rotates" the plot.
+                * `are fairly self evident. Same for `set_thetamin`
+                   and `set_thetamax`
+            """
+
+            #`set_rorigin` changes the "center" of the plot in the radial direction
+            # certain values can create "donut" shaped holes
+            if ylim0 != 0:
+                self.data.current_axis_options.add(f"ymin={ylim0:{ff}}")
+
+            # `set_rmax` and `set_rmin` are only handled with strict=True
+            if self.data.strict and not self.obj.get_autoscaley_on():
+                self.data.current_axis_options.add(f"ymin={ylim0:{ff}}, ymax={ylim1:{ff}}")
+            
+            # if self.obj.get_rorigin() != 0:
+            #     self.data.current_axis_options.add(f"ymin={abs(self.obj.get_rorigin()):{ff}}")
+        else:
             self.data.current_axis_options.add(f"ymin={ylim0:{ff}}, ymax={ylim1:{ff}}")
 
         # When the axis is inverted add additional option
